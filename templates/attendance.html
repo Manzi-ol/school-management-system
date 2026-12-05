@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Attendance</h1><p class="muted">Pick a class and date, mark every learner, then save.</p>
+<form method="get" class="card filters">
+<label>Class<select name="classroom">{% for room in rooms %}<option value="{{ room.pk }}"
+{% if room.pk|stringformat:"s" == class_id %}selected{% endif %}>{{ room.name }}</option>{% endfor %}</select></label>
+<label>Date <input type="date" name="date" value="{{ day }}"></label>
+<button class="btn" type="submit">Load sheet</button></form>
+{% if rows %}
+<form method="post" class="card">{% csrf_token %}
+<input type="hidden" name="classroom" value="{{ class_id }}"><input type="hidden" name="date" value="{{ day }}">
+<table><thead><tr><th>Student</th><th>Status</th></tr></thead><tbody>
+{% for row in rows %}<tr><td>{{ row.student.name }} <span class="muted">{{ row.student.admission_no }}</span></td>
+<td><select name="status_{{ row.student.pk }}">{% for value, label in statuses %}
+<option value="{{ value }}" {% if row.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></td></tr>
+{% endfor %}</tbody></table>
+<div class="actions"><button class="btn primary" type="submit" name="save" value="1">Save attendance</button></div></form>
+{% else %}<div class="card"><p>No students in this class yet. <a href="/students/new/">Add a student</a>.</p></div>{% endif %}
+{% endblock %}
