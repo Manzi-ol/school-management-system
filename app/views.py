@@ -141,11 +141,14 @@ def attendance(request):
         day = date.today().isoformat()
     students = list(Student.objects.filter(classroom_id=class_id).order_by("name")) if class_id else []
     if request.method == "POST" and request.POST.get("save"):
-        for student in students:
-            status = request.POST.get("status_%s" % student.pk, "present")
-            if status in dict(Attendance.STATUS):
-                Attendance.objects.update_or_create(student=student, date=day, defaults={"status": status})
-        messages.success(request, "Attendance saved for %s." % day)
+        if date.fromisoformat(day) > date.today():
+            messages.error(request, "Attendance cannot be recorded for a future date.")
+        else:
+            for student in students:
+                status = request.POST.get("status_%s" % student.pk, "present")
+                if status in dict(Attendance.STATUS):
+                    Attendance.objects.update_or_create(student=student, date=day, defaults={"status": status})
+            messages.success(request, "Attendance saved for %s." % day)
         return redirect("/attendance/?classroom=%s&date=%s" % (class_id, day))
     recorded = {a.student_id: a.status for a in Attendance.objects.filter(student__in=students, date=day)}
     return render(request, "attendance.html", {
